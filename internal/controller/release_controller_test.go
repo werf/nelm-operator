@@ -285,6 +285,27 @@ var _ = Describe("buildPlanInstallOptions and buildInstallOptions", func() {
 	})
 })
 
+var _ = Describe("buildTrackingOptions", func() {
+	enabled, disabled := true, false
+
+	DescribeTable("sets final tracking",
+		func(tracking *nelmv1alpha1.TrackingConfig, noFinalTracking bool) {
+			r := &ReleaseReconciler{}
+			rel := &nelmv1alpha1.Release{Spec: nelmv1alpha1.ReleaseSpec{Tracking: tracking}}
+			Expect(r.buildTrackingOptions(rel).NoFinalTracking).To(Equal(noFinalTracking))
+
+			planOpts, err := r.buildPlanInstallOptions(rel, "", GinkgoT().TempDir(), &values.ResolvedValues{})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(planOpts.NoFinalTracking).To(Equal(noFinalTracking))
+		},
+		Entry("enabled without the tracking block", nil, false),
+		Entry("enabled when the tracking block has no finalTracking",
+			&nelmv1alpha1.TrackingConfig{ReadinessTimeout: metav1.Duration{Duration: time.Minute}}, false),
+		Entry("enabled when finalTracking is true", &nelmv1alpha1.TrackingConfig{FinalTracking: &enabled}, false),
+		Entry("disabled when finalTracking is false", &nelmv1alpha1.TrackingConfig{FinalTracking: &disabled}, true),
+	)
+})
+
 var _ = Describe("buildValidationOptions", func() {
 	DescribeTable("sets the schema cache lifetime",
 		func(validation *nelmv1alpha1.ValidationConfig, expected time.Duration) {
