@@ -338,7 +338,9 @@ spec:
   setRootContextJSON:
     - 'environment="production"'
 
-  # Nelm encrypted values, decrypted with the key from secretKeyFrom.
+  # Nelm encrypted values, decrypted with the key from secretKeyFrom. The
+  # decrypted values are kept in the release history, which is stored in
+  # Secrets unless the operator runs with another --release-storage-driver.
   secretKeyFrom:
     kind: Secret
     name: myapp-secret-key          # required
