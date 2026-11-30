@@ -441,10 +441,11 @@ func (r *ReleaseReconciler) reconcileInstall(ctx context.Context, rel *nelmv1alp
 	releaseName := rel.Name
 	releaseNamespace := rel.GetReleaseNamespace()
 
-	resolvedValues, err := values.Resolve(ctx, r.Client, rel, chartResult.ValuesFiles, tempDir)
+	resolvedValues, err := values.Resolve(ctx, r.Client, rel, tempDir)
 	if err != nil {
 		return r.handleFailure(ctx, rel, false, fmt.Errorf("resolve values: %w", err), preRel, false)
 	}
+	resolvedValues.ChartValuesFromValuesFiles = chartResult.ValuesFilesMerged
 
 	planOpts, err := r.buildPlanInstallOptions(rel, chartResult.ChartPath, tempDir, resolvedValues)
 	if err != nil {
@@ -986,7 +987,9 @@ func (r *ReleaseReconciler) buildValuesOptions(rel *nelmv1alpha1.Release, resolv
 		RootSetJSON: rel.Spec.SetRootContextJSON,
 	}
 
-	opts.DefaultValuesDisable = rel.Spec.NoDefaultValues
+	// The merged valuesFiles exclude the chart defaults under noDefaultValues
+	// already (see the HelmChart builders), so keep them.
+	opts.DefaultValuesDisable = rel.Spec.NoDefaultValues && !resolvedValues.ChartValuesFromValuesFiles
 
 	return opts
 }

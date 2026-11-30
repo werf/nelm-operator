@@ -13,18 +13,17 @@ import (
 )
 
 type ResolvedValues struct {
-	ValuesFiles           []string
-	SecretValuesFiles     []string
-	SecretKey             string
-	ProvenanceKeyringPath string
+	// ChartValuesFromValuesFiles is set when values.yaml of the chart holds
+	// the merged valuesFiles of the chart source rather than the chart defaults.
+	ChartValuesFromValuesFiles bool
+	ValuesFiles                []string
+	SecretValuesFiles          []string
+	SecretKey                  string
+	ProvenanceKeyringPath      string
 }
 
-func Resolve(ctx context.Context, c client.Client, rel *nelmv1alpha1.Release, chartValuesFiles []string, tempDir string) (*ResolvedValues, error) {
+func Resolve(ctx context.Context, c client.Client, rel *nelmv1alpha1.Release, tempDir string) (*ResolvedValues, error) {
 	result := &ResolvedValues{}
-
-	if chartValuesFiles != nil {
-		result.ValuesFiles = chartValuesFiles
-	}
 
 	if rel.Spec.Values != nil {
 		path, err := writeToTempFile(rel.Spec.Values.Raw, tempDir, "inline-values-*.yaml")
