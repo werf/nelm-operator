@@ -5,7 +5,7 @@ name: nelm-operator
 sources:
   - https://github.com/werf/nelm-operator/tree/main/charts/nelm-operator
 type: application
-version: 1.0.0
+version: 1.1.0
 dependencies:
   - name: nelm-controller
     version: '>=0.0.0-0'

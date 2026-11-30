@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.1.0](https://github.com/werf/nelm-operator/compare/v1.0.0...v1.1.0) (2026-11-30)
+
+
+### Features
+
+* add the werf.io/delete-on annotation (werf/nelm[#832](https://github.com/werf/nelm-operator/issues/832)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* add the werf.io/triggers-release annotation (werf/nelm[#779](https://github.com/werf/nelm-operator/issues/779)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* select the Helm chart layer of chart.oci by default ([#23](https://github.com/werf/nelm-operator/issues/23)) ([d283d79](https://github.com/werf/nelm-operator/commit/d283d79211d8f6de8288ceead7e9db4bf2d75be7))
+* update Nelm and render TypeScript charts with Node.js ([#30](https://github.com/werf/nelm-operator/issues/30)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+
+
+### Bug Fixes
+
+* allow recreating resources with helm.sh/resource-policy (werf/nelm[#781](https://github.com/werf/nelm-operator/issues/781)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* allow upgrades from legacy delete-dependency annotations (werf/nelm[#755](https://github.com/werf/nelm-operator/issues/755)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* apply export-values and import-values to values, secret values and set values (werf/nelm[#773](https://github.com/werf/nelm-operator/issues/773)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* apply export-values from chart values regardless of dependency order (werf/nelm[#804](https://github.com/werf/nelm-operator/issues/804)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* apply export-values from user values to a dependency out of version range (werf/nelm[#791](https://github.com/werf/nelm-operator/issues/791)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* apply secret-values.yaml of v3 and undeclared subcharts (werf/nelm[#795](https://github.com/werf/nelm-operator/issues/795)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* cache validation schemas for 48h when spec.validation omits schemaCacheLifetime ([#26](https://github.com/werf/nelm-operator/issues/26)) ([33bc3a1](https://github.com/werf/nelm-operator/commit/33bc3a1dc7df7da03eed6012f9dd3720e8ed37d4))
+* confirm Unknown resources with a live GET when waiting for deletion (werf/nelm[#793](https://github.com/werf/nelm-operator/issues/793)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* delete resources of the last deployed revision after a pending or failed revision (werf/nelm[#792](https://github.com/werf/nelm-operator/issues/792)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* deploy charts whose source sets valuesFiles ([#24](https://github.com/werf/nelm-operator/issues/24)) ([e0b0f07](https://github.com/werf/nelm-operator/commit/e0b0f07620ae39ec7d7812a1beb4ebd9364ee7d4))
+* deploy fails when the history limit prunes an earlier deployed revision (werf/nelm[#841](https://github.com/werf/nelm-operator/issues/841)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* do not report a just-updated Deployment ready before its rollout (werf/nelm[#843](https://github.com/werf/nelm-operator/issues/843)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* do not wait for removed PVCs and PVs to disappear (werf/nelm[#777](https://github.com/werf/nelm-operator/issues/777)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* export root chart globals from export-values of nested charts (werf/nelm[#794](https://github.com/werf/nelm-operator/issues/794)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* fail fast on ReplicaSet pod-create errors (werf/nelm[#780](https://github.com/werf/nelm-operator/issues/780)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* give secret values their documented precedence (werf/nelm[#772](https://github.com/werf/nelm-operator/issues/772)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* keep at most 10 release revisions when spec.releaseStorage is not set (werf/nelm@65c01393d) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* lookalike keys such as werf-io/weight no longer act as werf.io/* and helm.sh/* annotations (werf/nelm[#799](https://github.com/werf/nelm-operator/issues/799)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* make export-values precedence consistent across all values layers (werf/nelm[#774](https://github.com/werf/nelm-operator/issues/774)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* mark revisions left pending by an interrupted deploy as failed (werf/nelm[#798](https://github.com/werf/nelm-operator/issues/798)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* release is never up to date after a rollback (werf/nelm[#842](https://github.com/werf/nelm-operator/issues/842)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* remove spec.provenance and spec.tracking.podLogs, which had no effect ([#32](https://github.com/werf/nelm-operator/issues/32)) ([ac7ccb4](https://github.com/werf/nelm-operator/commit/ac7ccb47630554b26e17acf5d376ead9d5467487))
+* restore WERF_SECRET_KEY after actions instead of leaking it into the process (werf/nelm[#788](https://github.com/werf/nelm-operator/issues/788)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* skip no-op deploy of a chart with an internal state=ready deploy-dependency (werf/nelm[#789](https://github.com/werf/nelm-operator/issues/789)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* stop leaking informers after tracking (werf/nelm[#813](https://github.com/werf/nelm-operator/issues/813)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* treat incomplete resource dependencies as internal (werf/nelm[#769](https://github.com/werf/nelm-operator/issues/769)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* turn spec.tracking.finalTracking off by default and apply it to install and upgrade ([#27](https://github.com/werf/nelm-operator/issues/27)) ([a422919](https://github.com/werf/nelm-operator/commit/a42291993dbf48f313633f04ecbad3d5b07e3693))
+* uninstall.deleteNamespace hangs when the Release is in that namespace ([#28](https://github.com/werf/nelm-operator/issues/28)) ([c4f98f8](https://github.com/werf/nelm-operator/commit/c4f98f81d90e023e891cc6a8778baab3bc625e31))
+* v3 charts import values and warn about ignored export-values (werf/nelm[#803](https://github.com/werf/nelm-operator/issues/803)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+* warn when a resource being deployed is already being deleted (werf/nelm[#790](https://github.com/werf/nelm-operator/issues/790)) ([84c427f](https://github.com/werf/nelm-operator/commit/84c427faca43f11c5c59726d50240c260103ff42))
+
 ## [1.0.0](https://github.com/werf/nelm-operator/compare/v1.0.0-alpha.1...v1.0.0) (2026-10-09)
 
 
