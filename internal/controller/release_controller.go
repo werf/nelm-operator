@@ -909,6 +909,7 @@ func (r *ReleaseReconciler) buildTrackingOptions(rel *nelmv1alpha1.Release) comm
 	opts := common.TrackingOptions{
 		NoProgressTablePrint: true,
 		NoPodLogs:            true,
+		NoFinalTracking:      true,
 	}
 
 	if rel.Spec.Tracking != nil {
@@ -916,9 +917,7 @@ func (r *ReleaseReconciler) buildTrackingOptions(rel *nelmv1alpha1.Release) comm
 		opts.TrackCreationTimeout = rel.Spec.Tracking.CreationTimeout.Duration
 		opts.TrackDeletionTimeout = rel.Spec.Tracking.DeletionTimeout.Duration
 		opts.NoPodLogs = !rel.Spec.Tracking.PodLogs
-		if rel.Spec.Tracking.FinalTracking != nil {
-			opts.NoFinalTracking = !*rel.Spec.Tracking.FinalTracking
-		}
+		opts.NoFinalTracking = !rel.Spec.Tracking.FinalTracking
 	}
 
 	return opts

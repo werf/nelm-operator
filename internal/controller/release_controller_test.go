@@ -286,8 +286,6 @@ var _ = Describe("buildPlanInstallOptions and buildInstallOptions", func() {
 })
 
 var _ = Describe("buildTrackingOptions", func() {
-	enabled, disabled := true, false
-
 	DescribeTable("sets final tracking",
 		func(tracking *nelmv1alpha1.TrackingConfig, noFinalTracking bool) {
 			r := &ReleaseReconciler{}
@@ -298,11 +296,10 @@ var _ = Describe("buildTrackingOptions", func() {
 			Expect(err).NotTo(HaveOccurred())
 			Expect(planOpts.NoFinalTracking).To(Equal(noFinalTracking))
 		},
-		Entry("enabled without the tracking block", nil, false),
-		Entry("enabled when the tracking block has no finalTracking",
-			&nelmv1alpha1.TrackingConfig{ReadinessTimeout: metav1.Duration{Duration: time.Minute}}, false),
-		Entry("enabled when finalTracking is true", &nelmv1alpha1.TrackingConfig{FinalTracking: &enabled}, false),
-		Entry("disabled when finalTracking is false", &nelmv1alpha1.TrackingConfig{FinalTracking: &disabled}, true),
+		Entry("disabled without the tracking block", nil, true),
+		Entry("disabled when the tracking block has no finalTracking",
+			&nelmv1alpha1.TrackingConfig{ReadinessTimeout: metav1.Duration{Duration: time.Minute}}, true),
+		Entry("enabled when finalTracking is true", &nelmv1alpha1.TrackingConfig{FinalTracking: true}, false),
 	)
 })
 

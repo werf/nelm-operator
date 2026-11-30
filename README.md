@@ -417,9 +417,13 @@ spec:
     readinessTimeout: 5m            # default: none
     creationTimeout: 5m             # default: none
     deletionTimeout: 5m             # default: none
-    # Wait for resources nothing else depends on to become ready or deleted.
-    # Default: true.
-    finalTracking: true
+    # Wait for resources nothing else in the release depends on, such as most
+    # Deployments, to become ready on install, upgrade and rollback, and to be
+    # deleted on uninstall. Without it, Ready means these resources were
+    # applied, not that they became ready; install.autoRollback fires only on
+    # apply, hook and dependency failures; and uninstall does not wait for
+    # them to disappear.
+    finalTracking: false
     podLogs: false                  # has no effect yet
 
   # Validating rendered resources against Kubernetes JSON schemas.

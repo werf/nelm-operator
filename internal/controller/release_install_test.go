@@ -26,7 +26,7 @@ import (
 
 // installWithPlan mirrors the plan-then-install sequence of reconcileInstall,
 // pointing Nelm at the envtest API server instead of the in-cluster one.
-func installWithPlan(r *ReleaseReconciler, rel *nelmv1alpha1.Release, chartPath string, resolved *values.ResolvedValues) {
+func installWithPlan(r *ReleaseReconciler, rel *nelmv1alpha1.Release, chartPath string, resolved *values.ResolvedValues) error {
 	ctx := logboek.NewContext(ctx, logboek.DefaultLogger())
 	kubeOpts := common.KubeConnectionOptions{KubeConfigBase64: envtestKubeConfigBase64()}
 
@@ -44,7 +44,8 @@ func installWithPlan(r *ReleaseReconciler, rel *nelmv1alpha1.Release, chartPath 
 	installOpts.PlanArtifactLifetime = 10 * time.Minute
 
 	_, err = action.ReleaseInstall(ctx, rel.Name, rel.GetReleaseNamespace(), installOpts)
-	Expect(err).NotTo(HaveOccurred())
+
+	return err
 }
 
 func envtestKubeConfigBase64() string {
@@ -123,7 +124,7 @@ var _ = Describe("Release install through a plan", func() {
 			valuesFile := filepath.Join(dir, fmt.Sprintf("values-%d.yaml", i))
 			Expect(os.WriteFile(valuesFile, fmt.Appendf(nil, "rev: %d\n", i), 0o644)).To(Succeed())
 
-			installWithPlan(r, rel, chartPath, &values.ResolvedValues{ValuesFiles: []string{valuesFile}})
+			Expect(installWithPlan(r, rel, chartPath, &values.ResolvedValues{ValuesFiles: []string{valuesFile}})).To(Succeed())
 		}
 
 		var secrets corev1.SecretList
@@ -132,22 +133,26 @@ var _ = Describe("Release install through a plan", func() {
 		Expect(secrets.Items).To(HaveLen(common.DefaultReleaseHistoryLimit))
 	})
 
-	It("does not wait for an unready Deployment on install when finalTracking is false", func() {
-		chartPath := writeChart(GinkgoT().TempDir(), deploymentTemplate)
+	DescribeTable("waits for an unready Deployment on install",
+		func(finalTracking bool, matchErr OmegaMatcher) {
+			chartPath := writeChart(GinkgoT().TempDir(), deploymentTemplate)
 
-		finalTracking := false
-		r := &ReleaseReconciler{}
-		rel := &nelmv1alpha1.Release{
-			ObjectMeta: metav1.ObjectMeta{Name: "no-final-tracking", Namespace: createTestNamespace()},
-			Spec: nelmv1alpha1.ReleaseSpec{
-				Tracking: &nelmv1alpha1.TrackingConfig{
-					// Fails the spec fast instead of hanging if Nelm waits for the Deployment.
-					ReadinessTimeout: metav1.Duration{Duration: 5 * time.Second},
-					FinalTracking:    &finalTracking,
+			r := &ReleaseReconciler{}
+			rel := &nelmv1alpha1.Release{
+				ObjectMeta: metav1.ObjectMeta{Name: "final-tracking", Namespace: createTestNamespace()},
+				Spec: nelmv1alpha1.ReleaseSpec{
+					Tracking: &nelmv1alpha1.TrackingConfig{
+						// Fails the spec fast instead of hanging if Nelm waits for the Deployment.
+						ReadinessTimeout: metav1.Duration{Duration: 5 * time.Second},
+						FinalTracking:    finalTracking,
+					},
 				},
-			},
-		}
+			}
 
-		installWithPlan(r, rel, chartPath, &values.ResolvedValues{})
-	})
+			Expect(installWithPlan(r, rel, chartPath, &values.ResolvedValues{})).To(matchErr)
+		},
+		Entry("never by default", false, Succeed()),
+		Entry("until the readiness deadline when finalTracking is true", true,
+			MatchError(And(ContainSubstring("track resource readiness"), ContainSubstring("context deadline exceeded")))),
+	)
 })
