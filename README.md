@@ -438,7 +438,8 @@ spec:
   typescript:
     # Must be false: the bundle can't be rebuilt from a chart archive.
     # TypeScript charts must contain ts/src/index.ts (or .js) and
-    # ts/dist/bundle.js, as `nelm chart pack` makes.
+    # ts/dist/bundle.js built for Node.js (@nelm/chart-ts-sdk 0.2.0 or newer),
+    # as `nelm chart pack` of Nelm v2 makes.
     ignoreBundleJS: false
 
   # Has no effect yet. Use verify of the chart source to verify signatures.
