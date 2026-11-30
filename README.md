@@ -424,7 +424,6 @@ spec:
     # that they became ready, install.autoRollback does not fire when they
     # never become ready, and uninstall does not wait for them to disappear.
     finalTracking: false
-    podLogs: false                  # has no effect yet
 
   # Validating rendered resources against Kubernetes JSON schemas.
   validation:
@@ -445,13 +444,6 @@ spec:
     # ts/dist/bundle.js built for Node.js (@nelm/chart-ts-sdk 0.2.0 or newer),
     # as `nelm chart pack` of Nelm v2 makes.
     ignoreBundleJS: false
-
-  # Has no effect yet. Use verify of the chart source to verify signatures.
-  # provenance:
-  #   strategy: never
-  #   keyringFrom:
-  #     name: chart-keyring
-  #     dataKey: key
 ```
 
 ## License

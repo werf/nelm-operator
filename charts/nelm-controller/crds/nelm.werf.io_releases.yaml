@@ -1016,35 +1016,6 @@ spec:
                 type: boolean
               noDefaultValues:
                 type: boolean
-              provenance:
-                properties:
-                  keyringFrom:
-                    description: 'FIXME: should have dedicated type.'
-                    properties:
-                      dataKey:
-                        default: key
-                        type: string
-                      kind:
-                        default: Secret
-                        enum:
-                        - Secret
-                        type: string
-                      name:
-                        maxLength: 253
-                        minLength: 1
-                        type: string
-                    required:
-                    - kind
-                    - name
-                    type: object
-                  strategy:
-                    default: never
-                    enum:
-                    - never
-                    - digest
-                    - signature
-                    type: string
-                type: object
               releaseInfoAnnotations:
                 additionalProperties:
                   type: string
@@ -1224,8 +1195,6 @@ spec:
                   deletionTimeout:
                     type: string
                   finalTracking:
-                    type: boolean
-                  podLogs:
                     type: boolean
                   readinessTimeout:
                     type: string

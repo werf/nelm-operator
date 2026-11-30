@@ -155,9 +155,6 @@ type ReleaseSpec struct {
 	Tracking *TrackingConfig `json:"tracking,omitempty"`
 
 	// +optional
-	Provenance *ProvenanceConfig `json:"provenance,omitempty"`
-
-	// +optional
 	ReleaseStorage *ReleaseStorageConfig `json:"releaseStorage,omitempty"`
 
 	// +optional
@@ -798,21 +795,7 @@ type TrackingConfig struct {
 	DeletionTimeout metav1.Duration `json:"deletionTimeout,omitempty"`
 
 	// +optional
-	PodLogs bool `json:"podLogs,omitempty"`
-
-	// +optional
 	FinalTracking bool `json:"finalTracking,omitempty"`
-}
-
-type ProvenanceConfig struct {
-	// +kubebuilder:default="never"
-	// +kubebuilder:validation:Enum=never;digest;signature
-	// +optional
-	Strategy string `json:"strategy,omitempty"`
-
-	// FIXME: should have dedicated type.
-	// +optional
-	KeyringFrom *SecretKeyReference `json:"keyringFrom,omitempty"`
 }
 
 type ReleaseStorageConfig struct {

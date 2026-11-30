@@ -916,7 +916,6 @@ func (r *ReleaseReconciler) buildTrackingOptions(rel *nelmv1alpha1.Release) comm
 		opts.TrackReadinessTimeout = rel.Spec.Tracking.ReadinessTimeout.Duration
 		opts.TrackCreationTimeout = rel.Spec.Tracking.CreationTimeout.Duration
 		opts.TrackDeletionTimeout = rel.Spec.Tracking.DeletionTimeout.Duration
-		opts.NoPodLogs = !rel.Spec.Tracking.PodLogs
 		opts.NoFinalTracking = !rel.Spec.Tracking.FinalTracking
 	}
 
@@ -1087,17 +1086,15 @@ func (r *ReleaseReconciler) buildPlanInstallOptions(rel *nelmv1alpha1.Release, c
 		ValuesOptions:                r.buildValuesOptions(rel, resolvedValues),
 		SecretValuesOptions:          r.buildSecretValuesOptions(rel, resolvedValues),
 
-		Chart:                   chartPath,
-		ChartAppVersion:         rel.Spec.AppVersion,
-		ChartProvenanceKeyring:  resolvedValues.ProvenanceKeyringPath,
-		ChartProvenanceStrategy: provenanceStrategy(rel),
-		NodeBinaryPath:          r.Config.NodeBinaryPath,
-		ErrorIfChangesPlanned:   true,
-		NetworkParallelism:      r.Config.NetworkParallelism,
-		NoFinalTracking:         r.buildTrackingOptions(rel).NoFinalTracking,
-		TemplatesAllowDNS:       installTemplatesAllowDNS(rel),
-		TempDirPath:             tempDir,
-		Timeout:                 rel.GetInstallTimeout(),
+		Chart:                 chartPath,
+		ChartAppVersion:       rel.Spec.AppVersion,
+		NodeBinaryPath:        r.Config.NodeBinaryPath,
+		ErrorIfChangesPlanned: true,
+		NetworkParallelism:    r.Config.NetworkParallelism,
+		NoFinalTracking:       r.buildTrackingOptions(rel).NoFinalTracking,
+		TemplatesAllowDNS:     installTemplatesAllowDNS(rel),
+		TempDirPath:           tempDir,
+		Timeout:               rel.GetInstallTimeout(),
 	}, nil
 }
 
@@ -1114,15 +1111,13 @@ func (r *ReleaseReconciler) buildInstallOptions(rel *nelmv1alpha1.Release, chart
 		ValuesOptions:                r.buildValuesOptions(rel, resolvedValues),
 		SecretValuesOptions:          r.buildSecretValuesOptions(rel, resolvedValues),
 
-		Chart:                   chartPath,
-		ChartAppVersion:         rel.Spec.AppVersion,
-		ChartProvenanceKeyring:  resolvedValues.ProvenanceKeyringPath,
-		ChartProvenanceStrategy: provenanceStrategy(rel),
-		NodeBinaryPath:          r.Config.NodeBinaryPath,
-		NetworkParallelism:      r.Config.NetworkParallelism,
-		TemplatesAllowDNS:       installTemplatesAllowDNS(rel),
-		TempDirPath:             tempDir,
-		Timeout:                 rel.GetInstallTimeout(),
+		Chart:              chartPath,
+		ChartAppVersion:    rel.Spec.AppVersion,
+		NodeBinaryPath:     r.Config.NodeBinaryPath,
+		NetworkParallelism: r.Config.NetworkParallelism,
+		TemplatesAllowDNS:  installTemplatesAllowDNS(rel),
+		TempDirPath:        tempDir,
+		Timeout:            rel.GetInstallTimeout(),
 	}
 
 	if rel.Spec.ReleaseStorage != nil {
@@ -1213,13 +1208,6 @@ func deletesOwnNamespace(rel *nelmv1alpha1.Release) bool {
 
 func (r *ReleaseReconciler) setCondition(rel *nelmv1alpha1.Release, condition metav1.Condition) {
 	meta.SetStatusCondition(&rel.Status.Conditions, condition)
-}
-
-func provenanceStrategy(rel *nelmv1alpha1.Release) string {
-	if rel.Spec.Provenance != nil {
-		return rel.Spec.Provenance.Strategy
-	}
-	return ""
 }
 
 func installTemplatesAllowDNS(rel *nelmv1alpha1.Release) bool {

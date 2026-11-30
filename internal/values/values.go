@@ -19,7 +19,6 @@ type ResolvedValues struct {
 	ValuesFiles                []string
 	SecretValuesFiles          []string
 	SecretKey                  string
-	ProvenanceKeyringPath      string
 }
 
 func Resolve(ctx context.Context, c client.Client, rel *nelmv1alpha1.Release, tempDir string) (*ResolvedValues, error) {
@@ -71,23 +70,6 @@ func Resolve(ctx context.Context, c client.Client, rel *nelmv1alpha1.Release, te
 			return nil, fmt.Errorf("write secretValuesFrom[%d]: %w", i, err)
 		}
 		result.SecretValuesFiles = append(result.SecretValuesFiles, path)
-	}
-
-	if rel.Spec.Provenance != nil && rel.Spec.Provenance.KeyringFrom != nil {
-		keyringDataKey := rel.Spec.Provenance.KeyringFrom.DataKey
-		if keyringDataKey == "" {
-			keyringDataKey = "key"
-		}
-		data, err := fetchSecretData(ctx, c, rel.Namespace, rel.Spec.Provenance.KeyringFrom.Name, keyringDataKey)
-		if err != nil {
-			return nil, fmt.Errorf("resolve provenance keyring: %w", err)
-		}
-
-		path, err := writeToTempFile(data, tempDir, "provenance-keyring-*")
-		if err != nil {
-			return nil, fmt.Errorf("write provenance keyring: %w", err)
-		}
-		result.ProvenanceKeyringPath = path
 	}
 
 	return result, nil
