@@ -143,10 +143,11 @@ ServiceAccount. This is not a tenancy boundary: the operator still reads the
 referenced ConfigMaps, Secrets and chart sources with its own permissions.
 
 The code of TypeScript charts runs in the operator Pod. Node.js runs it with
-`--permission`, so it can read only the values Nelm passes to it and write only
-the rendered manifests. This keeps a chart from reaching the Pod's files and
-network by accident, but is not a sandbox for hostile code: deploy TypeScript
-charts only from sources you trust.
+`--permission`, so of the Pod's files it can read only its input (values,
+decrypted secret values included, and chart files) and write only the rendered
+manifests; what it prints goes to the operator log. This keeps a chart from
+reaching the Pod's files and network by accident, but is not a sandbox for
+hostile code: deploy TypeScript charts only from sources you trust.
 
 ## Configuration
 
@@ -436,7 +437,8 @@ spec:
 
   typescript:
     # Must be false: the bundle can't be rebuilt from a chart archive.
-    # TypeScript charts must contain ts/dist/bundle.js, as `nelm chart pack` makes.
+    # TypeScript charts must contain ts/src/index.ts (or .js) and
+    # ts/dist/bundle.js, as `nelm chart pack` makes.
     ignoreBundleJS: false
 
   # Has no effect yet. Use verify of the chart source to verify signatures.
