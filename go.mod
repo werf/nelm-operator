@@ -1,6 +1,6 @@
 module github.com/werf/nelm-operator
 
-go 1.25.7
+go 1.26.0
 
 require (
 	github.com/fluxcd/pkg/apis/meta v1.25.1
@@ -9,7 +9,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.1
 	github.com/werf/logboek v0.6.1
-	github.com/werf/nelm/v2 v2.0.0-alpha.2.0.20261009225345-5416f866760c
+	github.com/werf/nelm/v2 v2.4.1-0.20261130053804-187043abc008
 	k8s.io/api v0.35.3
 	k8s.io/apiextensions-apiserver v0.35.3
 	k8s.io/apimachinery v0.35.3
@@ -52,6 +52,7 @@ require (
 	github.com/emicklei/go-restful/v3 v3.13.0 // indirect
 	github.com/evanphx/json-patch v5.9.11+incompatible // indirect
 	github.com/evanphx/json-patch/v5 v5.9.11 // indirect
+	github.com/evanw/esbuild v0.28.2 // indirect
 	github.com/exponent-io/jsonpath v0.0.0-20210407135951-1de76d718b3f // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/felixge/httpsnoop v1.0.4 // indirect
@@ -91,7 +92,6 @@ require (
 	github.com/google/pprof v0.0.0-20260302011040-a15ffb7f9dcc // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gookit/color v1.6.0 // indirect
-	github.com/gosimple/slug v1.15.0 // indirect
 	github.com/gosimple/unidecode v1.0.1 // indirect
 	github.com/gosuri/uitable v0.0.4 // indirect
 	github.com/gregjones/httpcache v0.0.0-20190611155906-901d90724c79 // indirect
@@ -150,8 +150,8 @@ require (
 	github.com/tidwall/pretty v1.2.1 // indirect
 	github.com/tidwall/sjson v1.2.5 // indirect
 	github.com/wI2L/jsondiff v0.7.0 // indirect
-	github.com/werf/common-go v0.0.0-20260831162604-46c3b45163be // indirect
-	github.com/werf/kubedog v0.13.1-0.20260915153156-438ef109f804 // indirect
+	github.com/werf/common-go v0.0.0-20261125073053-b286a2df0162 // indirect
+	github.com/werf/kubedog v0.13.1-0.20261127105118-4d0349fa9ed5 // indirect
 	github.com/werf/lockgate v0.1.1 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect

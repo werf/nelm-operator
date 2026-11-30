@@ -142,11 +142,18 @@ release can deploy, set `spec.serviceAccountName`: Nelm then deploys as that
 ServiceAccount. This is not a tenancy boundary: the operator still reads the
 referenced ConfigMaps, Secrets and chart sources with its own permissions.
 
+The code of TypeScript charts runs in the operator Pod. Node.js runs it with
+`--permission`, so of the Pod's files it can read only its input (values,
+decrypted secret values included, and chart files) and write only the rendered
+manifests; what it prints goes to the operator log. This keeps a chart from
+reaching the Pod's files and network by accident, but is not a sandbox for
+hostile code: deploy TypeScript charts only from sources you trust.
+
 ## Configuration
 
 | Value | Default | Description |
 | --- | --- | --- |
-| `nelm-controller.maxConcurrentReconciles` | `1` | Releases reconciled in parallel. Keep it at `1` if releases use different `spec.secretKeyFrom`. |
+| `nelm-controller.maxConcurrentReconciles` | `1` | Releases reconciled in parallel. Keep it at `1` if releases use `spec.secretKeyFrom`. |
 | `nelm-controller.defaultServiceAccount` | unset | ServiceAccount to deploy as when a `Release` sets no `spec.serviceAccountName`. |
 
 ## Development
@@ -331,7 +338,9 @@ spec:
   setRootContextJSON:
     - 'environment="production"'
 
-  # Nelm encrypted values, decrypted with the key from secretKeyFrom.
+  # Nelm encrypted values, decrypted with the key from secretKeyFrom. The
+  # decrypted values are kept in the release history, which is stored in
+  # Secrets unless the operator runs with another --release-storage-driver.
   secretKeyFrom:
     kind: Secret
     name: myapp-secret-key          # required
@@ -378,7 +387,7 @@ spec:
   extraLabels: {}
   runtimeAnnotations: {}            # same, but changing them never triggers an update
   runtimeLabels: {}
-  releaseInfoAnnotations: {}        # added to the release metadata
+  releaseInfoAnnotations: {}        # added to the release metadata, must be valid Kubernetes annotations
   releaseLabels: {}                 # added to the objects storing the release history
   appVersion: ""                    # override appVersion of Chart.yaml
 
@@ -426,10 +435,14 @@ spec:
     schemaCacheLifetime: 48h
 
   releaseStorage:
-    historyLimit: 10                # revisions to keep; without releaseStorage, all are kept
+    historyLimit: 10                # revisions to keep, also without releaseStorage
 
   typescript:
-    ignoreBundleJS: false           # has no effect: TypeScript charts are not rendered yet
+    # Must be false: the bundle can't be rebuilt from a chart archive.
+    # TypeScript charts must contain ts/src/index.ts (or .js) and
+    # ts/dist/bundle.js built for Node.js (@nelm/chart-ts-sdk 0.2.0 or newer),
+    # as `nelm chart pack` of Nelm v2 makes.
+    ignoreBundleJS: false
 
   # Has no effect yet. Use verify of the chart source to verify signatures.
   # provenance:

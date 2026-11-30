@@ -24,6 +24,7 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
@@ -34,6 +35,8 @@ import (
 	"github.com/werf/nelm/v2/pkg/resource/spec"
 
 	nelmv1alpha1 "github.com/werf/nelm-operator/api/v1alpha1"
+	"github.com/werf/nelm-operator/internal/config"
+	"github.com/werf/nelm-operator/internal/values"
 )
 
 var _ = Describe("ownershipLabels", func() {
@@ -67,8 +70,8 @@ var _ = Describe("ownershipLabels", func() {
 var _ = Describe("detectForeignChange", func() {
 	marked := func(revision int) *action.ReleaseGetResultRelease {
 		return &action.ReleaseGetResultRelease{
-			Revision:      revision,
-			StorageLabels: map[string]string{ownershipMarkerKey: ownershipMarkerValue},
+			Revision: revision,
+			Labels:   map[string]string{ownershipMarkerKey: ownershipMarkerValue},
 		}
 	}
 	unmarked := func(revision int) *action.ReleaseGetResultRelease {
@@ -255,6 +258,32 @@ var _ = Describe("buildRuntimeOptions", func() {
 	})
 })
 
+var _ = Describe("buildPlanInstallOptions and buildInstallOptions", func() {
+	It("passes spec.releaseStorage.historyLimit to the install action", func() {
+		r := &ReleaseReconciler{}
+		rel := &nelmv1alpha1.Release{
+			Spec: nelmv1alpha1.ReleaseSpec{
+				ReleaseStorage: &nelmv1alpha1.ReleaseStorageConfig{HistoryLimit: 3},
+			},
+		}
+		opts, err := r.buildInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(opts.ReleaseHistoryLimit).To(Equal(3))
+	})
+
+	It("passes the Node.js binary path to plan and install", func() {
+		r := &ReleaseReconciler{Config: config.OperatorConfig{NodeBinaryPath: "/usr/local/bin/node"}}
+		rel := &nelmv1alpha1.Release{}
+		planOpts, err := r.buildPlanInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(planOpts.NodeBinaryPath).To(Equal("/usr/local/bin/node"))
+
+		installOpts, err := r.buildInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(installOpts.NodeBinaryPath).To(Equal("/usr/local/bin/node"))
+	})
+})
+
 var _ = Describe("buildRollbackOptions", func() {
 	It("stamps the ownership marker and defaults ForceAdoption on", func() {
 		r := &ReleaseReconciler{}
@@ -385,5 +414,33 @@ var _ = Describe("Reconcile spec.suspend", func() {
 		Expect(cl.Get(context.Background(), types.NamespacedName{Name: "suspended", Namespace: "default"}, &got)).To(Succeed())
 		Expect(got.Finalizers).To(BeEmpty())
 		Expect(got.Status.Revision).To(BeZero())
+	})
+})
+
+var _ = Describe("Release validation", func() {
+	newRelease := func(ignoreBundleJS bool) *unstructured.Unstructured {
+		rel := &unstructured.Unstructured{Object: map[string]any{
+			"apiVersion": nelmv1alpha1.GroupVersion.String(),
+			"kind":       "Release",
+			"metadata":   map[string]any{"generateName": "typescript-", "namespace": "default"},
+			"spec": map[string]any{
+				"chartRef":   map[string]any{"kind": "HelmChart", "name": "chart"},
+				"typescript": map[string]any{"ignoreBundleJS": ignoreBundleJS},
+			},
+		}}
+
+		return rel
+	}
+
+	It("rejects spec.typescript.ignoreBundleJS: true", func() {
+		err := k8sClient.Create(ctx, newRelease(true))
+		Expect(err).To(MatchError(ContainSubstring("spec.typescript.ignoreBundleJS: Invalid value: true: not supported: the TypeScript bundle can't be rebuilt from a chart archive")))
+	})
+
+	It("accepts spec.typescript.ignoreBundleJS: false", func() {
+		rel := newRelease(false)
+		Expect(k8sClient.Create(ctx, rel)).To(Succeed())
+		Expect(rel.Object).To(HaveKeyWithValue("spec", HaveKeyWithValue("typescript", HaveKeyWithValue("ignoreBundleJS", false))))
+		Expect(k8sClient.Delete(ctx, rel)).To(Succeed())
 	})
 })

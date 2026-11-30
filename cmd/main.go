@@ -92,9 +92,9 @@ func main() {
 		"Limit of network-related tasks to run in parallel per reconcile.")
 
 	// TypeScript / Misc.
-	flag.StringVar(&cfg.DenoBinaryPath, "deno-binary-path", "",
-		"Path to the Deno binary for TypeScript chart rendering. "+
-			"Falls back to $NELM_DENO_BINARY_PATH, then to downloading Deno at runtime.")
+	flag.StringVar(&cfg.NodeBinaryPath, "node-binary-path", "",
+		"Path to the Node.js binary for TypeScript chart rendering. "+
+			"Falls back to $NELM_NODE_BINARY_PATH, then to node in PATH.")
 	flag.StringVar(&cfg.TempDir, "temp-dir", "", "Directory for temporary files.")
 
 	// Logging.
@@ -122,16 +122,16 @@ func main() {
 	}
 
 	if cfg.MaxConcurrentReconciles > 1 {
-		setupLog.Info("WARNING: --max-concurrent-reconciles > 1 is unsafe when releases use different " +
-			"secretKeyFrom values due to a process-global WERF_SECRET_KEY env var race in the nelm library")
+		setupLog.Info("WARNING: --max-concurrent-reconciles > 1 is unsafe when releases use " +
+			"secretKeyFrom due to a process-global WERF_SECRET_KEY env var race in the nelm library")
 	}
 
 	if v := os.Getenv("NELM_RELEASE_STORAGE_SQL_CONNECTION"); v != "" && cfg.ReleaseStorageSQLConnection == "" {
 		cfg.ReleaseStorageSQLConnection = v
 	}
 
-	if v := os.Getenv("NELM_DENO_BINARY_PATH"); v != "" && cfg.DenoBinaryPath == "" {
-		cfg.DenoBinaryPath = v
+	if v := os.Getenv("NELM_NODE_BINARY_PATH"); v != "" && cfg.NodeBinaryPath == "" {
+		cfg.NodeBinaryPath = v
 	}
 
 	cfg.MetricsCertDir = metricsCertDir

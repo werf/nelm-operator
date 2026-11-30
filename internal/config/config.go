@@ -35,7 +35,7 @@ type OperatorConfig struct {
 	KubeRequestTimeout time.Duration
 	NetworkParallelism int
 
-	DenoBinaryPath string
+	NodeBinaryPath string
 	TempDir        string
 
 	LogLevel string

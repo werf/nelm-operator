@@ -839,6 +839,9 @@ type ValidationConfig struct {
 }
 
 type TypescriptConfig struct {
+	// Not supported: must be false. Charts come from Flux sources as archives,
+	// from which the TypeScript bundle can't be rebuilt.
+	// +kubebuilder:validation:XValidation:rule="!self",message="not supported: the TypeScript bundle can't be rebuilt from a chart archive, pack the chart with `nelm chart pack` to include ts/dist/bundle.js"
 	// +optional
 	IgnoreBundleJS bool `json:"ignoreBundleJS,omitempty"`
 }
