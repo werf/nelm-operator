@@ -285,6 +285,32 @@ var _ = Describe("buildPlanInstallOptions and buildInstallOptions", func() {
 	})
 })
 
+var _ = Describe("buildTrackingOptions", func() {
+	DescribeTable("sets final tracking",
+		func(tracking *nelmv1alpha1.TrackingConfig, noFinalTracking bool) {
+			r := &ReleaseReconciler{}
+			rel := &nelmv1alpha1.Release{Spec: nelmv1alpha1.ReleaseSpec{Tracking: tracking}}
+			Expect(r.buildTrackingOptions(rel).NoFinalTracking).To(Equal(noFinalTracking))
+
+			planOpts, err := r.buildPlanInstallOptions(rel, "", GinkgoT().TempDir(), &values.ResolvedValues{})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(planOpts.NoFinalTracking).To(Equal(noFinalTracking))
+
+			rollbackOpts, err := r.buildRollbackOptions(rel, GinkgoT().TempDir())
+			Expect(err).NotTo(HaveOccurred())
+			Expect(rollbackOpts.NoFinalTracking).To(Equal(noFinalTracking))
+
+			uninstallOpts, err := r.buildUninstallOptions(rel, GinkgoT().TempDir())
+			Expect(err).NotTo(HaveOccurred())
+			Expect(uninstallOpts.NoFinalTracking).To(Equal(noFinalTracking))
+		},
+		Entry("disabled without the tracking block", nil, true),
+		Entry("disabled when the tracking block has no finalTracking",
+			&nelmv1alpha1.TrackingConfig{ReadinessTimeout: metav1.Duration{Duration: time.Minute}}, true),
+		Entry("enabled when finalTracking is true", &nelmv1alpha1.TrackingConfig{FinalTracking: true}, false),
+	)
+})
+
 var _ = Describe("buildValidationOptions", func() {
 	DescribeTable("sets the schema cache lifetime",
 		func(validation *nelmv1alpha1.ValidationConfig, expected time.Duration) {

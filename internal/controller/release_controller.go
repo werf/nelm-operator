@@ -909,6 +909,7 @@ func (r *ReleaseReconciler) buildTrackingOptions(rel *nelmv1alpha1.Release) comm
 	opts := common.TrackingOptions{
 		NoProgressTablePrint: true,
 		NoPodLogs:            true,
+		NoFinalTracking:      true,
 	}
 
 	if rel.Spec.Tracking != nil {
@@ -1093,6 +1094,7 @@ func (r *ReleaseReconciler) buildPlanInstallOptions(rel *nelmv1alpha1.Release, c
 		NodeBinaryPath:          r.Config.NodeBinaryPath,
 		ErrorIfChangesPlanned:   true,
 		NetworkParallelism:      r.Config.NetworkParallelism,
+		NoFinalTracking:         r.buildTrackingOptions(rel).NoFinalTracking,
 		TemplatesAllowDNS:       installTemplatesAllowDNS(rel),
 		TempDirPath:             tempDir,
 		Timeout:                 rel.GetInstallTimeout(),

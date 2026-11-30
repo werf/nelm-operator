@@ -417,9 +417,12 @@ spec:
     readinessTimeout: 5m            # default: none
     creationTimeout: 5m             # default: none
     deletionTimeout: 5m             # default: none
-    # Wait for resources nothing else depends on, during rollback and
-    # uninstall. Default: on without the tracking block, off with it. Install
-    # and upgrade always wait for them.
+    # Wait for resources that nothing is created, updated or deleted after,
+    # such as most Deployments and most post-install and post-upgrade hooks,
+    # to become ready on install, upgrade and rollback, and to be deleted on
+    # uninstall. Without it, Ready means these resources were applied, not
+    # that they became ready, install.autoRollback does not fire when they
+    # never become ready, and uninstall does not wait for them to disappear.
     finalTracking: false
     podLogs: false                  # has no effect yet
 
