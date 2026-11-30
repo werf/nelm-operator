@@ -262,7 +262,7 @@ spec:
     schemaCacheLifetime: 48h
 
   releaseStorage:
-    historyLimit: 10                # revisions to keep, also without releaseStorage
+    historyLimit: 10                # revisions to keep, also without releaseStorage; 0 means 10
 
   typescript:
     # Must be false: the bundle can't be rebuilt from a chart archive.
