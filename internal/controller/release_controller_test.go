@@ -257,7 +257,7 @@ var _ = Describe("buildRuntimeOptions", func() {
 	})
 })
 
-var _ = Describe("buildInstallOptions", func() {
+var _ = Describe("buildPlanInstallOptions and buildInstallOptions", func() {
 	It("rejects spec.typescript.ignoreBundleJS", func() {
 		r := &ReleaseReconciler{}
 		rel := &nelmv1alpha1.Release{
