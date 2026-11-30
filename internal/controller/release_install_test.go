@@ -109,8 +109,6 @@ spec:
 `
 
 var _ = Describe("Release install through a plan", func() {
-	
-
 	It("keeps 10 revisions when spec.releaseStorage is not set", func() {
 		dir := GinkgoT().TempDir()
 		chartPath := writeChart(dir, configMapTemplate)
