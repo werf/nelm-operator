@@ -173,9 +173,6 @@ func configDependencyIndexerFunc(kind string) client.IndexerFunc {
 		if val := obj.Spec.SecretKeyFrom; val != nil && val.Kind == kind {
 			keys = append(keys, fmt.Sprintf("%s/%s", namespace, val.Name))
 		}
-		if val := obj.Spec.Provenance; val != nil && val.KeyringFrom != nil && val.KeyringFrom.Kind == kind {
-			keys = append(keys, fmt.Sprintf("%s/%s", namespace, val.KeyringFrom.Name))
-		}
 		for _, ref := range obj.Spec.ValuesFrom {
 			if ref.Kind == kind {
 				keys = append(keys, fmt.Sprintf("%s/%s", namespace, ref.Name))
