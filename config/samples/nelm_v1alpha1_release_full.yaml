@@ -259,10 +259,12 @@ spec:
     schemaCacheLifetime: 48h
 
   releaseStorage:
-    historyLimit: 10                # revisions to keep; without releaseStorage, all are kept
+    historyLimit: 10                # revisions to keep, also without releaseStorage
 
   typescript:
-    ignoreBundleJS: false           # has no effect: TypeScript charts are not rendered yet
+    # Must be false: the bundle can't be rebuilt from a chart archive.
+    # TypeScript charts must contain ts/dist/bundle.js, as `nelm chart pack` makes.
+    ignoreBundleJS: false
 
   # Has no effect yet. Use verify of the chart source to verify signatures.
   # provenance:

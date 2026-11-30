@@ -142,6 +142,12 @@ release can deploy, set `spec.serviceAccountName`: Nelm then deploys as that
 ServiceAccount. This is not a tenancy boundary: the operator still reads the
 referenced ConfigMaps, Secrets and chart sources with its own permissions.
 
+The code of TypeScript charts runs in the operator Pod. Node.js runs it with
+`--permission`, so it can read only the values Nelm passes to it and write only
+the rendered manifests. This keeps a chart from reaching the Pod's files and
+network by accident, but is not a sandbox for hostile code: deploy TypeScript
+charts only from sources you trust.
+
 ## Configuration
 
 | Value | Default | Description |
@@ -426,10 +432,12 @@ spec:
     schemaCacheLifetime: 48h
 
   releaseStorage:
-    historyLimit: 10                # revisions to keep; without releaseStorage, all are kept
+    historyLimit: 10                # revisions to keep, also without releaseStorage
 
   typescript:
-    ignoreBundleJS: false           # has no effect: TypeScript charts are not rendered yet
+    # Must be false: the bundle can't be rebuilt from a chart archive.
+    # TypeScript charts must contain ts/dist/bundle.js, as `nelm chart pack` makes.
+    ignoreBundleJS: false
 
   # Has no effect yet. Use verify of the chart source to verify signatures.
   # provenance:

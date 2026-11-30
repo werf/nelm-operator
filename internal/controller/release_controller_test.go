@@ -34,6 +34,8 @@ import (
 	"github.com/werf/nelm/v2/pkg/resource/spec"
 
 	nelmv1alpha1 "github.com/werf/nelm-operator/api/v1alpha1"
+	"github.com/werf/nelm-operator/internal/config"
+	"github.com/werf/nelm-operator/internal/values"
 )
 
 var _ = Describe("ownershipLabels", func() {
@@ -67,8 +69,8 @@ var _ = Describe("ownershipLabels", func() {
 var _ = Describe("detectForeignChange", func() {
 	marked := func(revision int) *action.ReleaseGetResultRelease {
 		return &action.ReleaseGetResultRelease{
-			Revision:      revision,
-			StorageLabels: map[string]string{ownershipMarkerKey: ownershipMarkerValue},
+			Revision: revision,
+			Labels:   map[string]string{ownershipMarkerKey: ownershipMarkerValue},
 		}
 	}
 	unmarked := func(revision int) *action.ReleaseGetResultRelease {
@@ -255,6 +257,46 @@ var _ = Describe("buildRuntimeOptions", func() {
 	})
 })
 
+var _ = Describe("buildInstallOptions", func() {
+	It("rejects spec.typescript.ignoreBundleJS", func() {
+		r := &ReleaseReconciler{}
+		rel := &nelmv1alpha1.Release{
+			Spec: nelmv1alpha1.ReleaseSpec{
+				Typescript: &nelmv1alpha1.TypescriptConfig{IgnoreBundleJS: true},
+			},
+		}
+		_, err := r.buildPlanInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).To(MatchError(errIgnoreBundleJSUnsupported))
+
+		_, err = r.buildInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).To(MatchError(errIgnoreBundleJSUnsupported))
+	})
+
+	It("passes spec.releaseStorage.historyLimit to the install action", func() {
+		r := &ReleaseReconciler{}
+		rel := &nelmv1alpha1.Release{
+			Spec: nelmv1alpha1.ReleaseSpec{
+				ReleaseStorage: &nelmv1alpha1.ReleaseStorageConfig{HistoryLimit: 3},
+			},
+		}
+		opts, err := r.buildInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(opts.ReleaseHistoryLimit).To(Equal(3))
+	})
+
+	It("passes the Node.js binary path to plan and install", func() {
+		r := &ReleaseReconciler{Config: config.OperatorConfig{NodeBinaryPath: "/usr/local/bin/node"}}
+		rel := &nelmv1alpha1.Release{}
+		planOpts, err := r.buildPlanInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(planOpts.NodeBinaryPath).To(Equal("/usr/local/bin/node"))
+
+		installOpts, err := r.buildInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(installOpts.NodeBinaryPath).To(Equal("/usr/local/bin/node"))
+	})
+})
+
 var _ = Describe("buildRollbackOptions", func() {
 	It("stamps the ownership marker and defaults ForceAdoption on", func() {
 		r := &ReleaseReconciler{}
@@ -385,5 +427,28 @@ var _ = Describe("Reconcile spec.suspend", func() {
 		Expect(cl.Get(context.Background(), types.NamespacedName{Name: "suspended", Namespace: "default"}, &got)).To(Succeed())
 		Expect(got.Finalizers).To(BeEmpty())
 		Expect(got.Status.Revision).To(BeZero())
+	})
+})
+
+var _ = Describe("Release validation", func() {
+	newRelease := func(ignoreBundleJS bool) *nelmv1alpha1.Release {
+		return &nelmv1alpha1.Release{
+			ObjectMeta: metav1.ObjectMeta{GenerateName: "typescript-", Namespace: "default"},
+			Spec: nelmv1alpha1.ReleaseSpec{
+				ChartRef:   &nelmv1alpha1.ChartSourceRef{Kind: "HelmChart", Name: "chart"},
+				Typescript: &nelmv1alpha1.TypescriptConfig{IgnoreBundleJS: ignoreBundleJS},
+			},
+		}
+	}
+
+	It("rejects spec.typescript.ignoreBundleJS: true", func() {
+		err := k8sClient.Create(ctx, newRelease(true))
+		Expect(err).To(MatchError(ContainSubstring("spec.typescript.ignoreBundleJS: Invalid value: true: not supported: the TypeScript bundle can't be rebuilt from a chart archive")))
+	})
+
+	It("accepts spec.typescript.ignoreBundleJS: false", func() {
+		rel := newRelease(false)
+		Expect(k8sClient.Create(ctx, rel)).To(Succeed())
+		Expect(k8sClient.Delete(ctx, rel)).To(Succeed())
 	})
 })
