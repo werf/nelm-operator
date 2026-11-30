@@ -52,6 +52,9 @@ const (
 	reasonForeignUninstallRepaired = "ForeignUninstallRepaired"
 )
 
+var errIgnoreBundleJSUnsupported = errors.New("spec.typescript.ignoreBundleJS: true is not supported: " +
+	"the TypeScript bundle can't be rebuilt from a chart archive, pack the chart with `nelm chart pack` to include ts/dist/bundle.js")
+
 // +kubebuilder:rbac:groups=nelm.werf.io,resources=releases,verbs=get;list;watch;update;patch
 // +kubebuilder:rbac:groups=nelm.werf.io,resources=releases/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=nelm.werf.io,resources=releases/finalizers,verbs=update
@@ -454,7 +457,7 @@ func (r *ReleaseReconciler) reconcileInstall(ctx context.Context, rel *nelmv1alp
 	planArtifact, planErr := action.ReleasePlanInstall(ctx, releaseName, releaseNamespace, planOpts)
 
 	if planErr == nil {
-		if preRel != nil && preRel.StorageLabels[ownershipMarkerKey] != ownershipMarkerValue {
+		if preRel != nil && preRel.Labels[ownershipMarkerKey] != ownershipMarkerValue {
 			if err := r.stampOwnershipMarker(ctx, rel, releaseName, releaseNamespace, preRel.Revision); err != nil {
 				return r.handleFailure(ctx, rel, false, fmt.Errorf("stamp ownership marker: %w", err), preRel, false)
 			}
@@ -532,7 +535,7 @@ func detectForeignChange(recordedRevision int, rel *action.ReleaseGetResultRelea
 	if rel.Revision > recordedRevision {
 		return true
 	}
-	return rel.StorageLabels[ownershipMarkerKey] != ownershipMarkerValue
+	return rel.Labels[ownershipMarkerKey] != ownershipMarkerValue
 }
 
 // stampOwnershipMarker merges the ownership marker into the release storage
@@ -561,7 +564,7 @@ func (r *ReleaseReconciler) stampOwnershipMarker(ctx context.Context, rel *nelmv
 		return fmt.Errorf("construct release storage: %w", err)
 	}
 
-	if err := releaseStorage.UpdateLabels(releaseName, revision, map[string]string{ownershipMarkerKey: ownershipMarkerValue}); err != nil {
+	if err := releaseStorage.UpdateLabels(ctx, releaseName, revision, map[string]string{ownershipMarkerKey: ownershipMarkerValue}); err != nil {
 		return fmt.Errorf("update release labels: %w", err)
 	}
 
@@ -871,6 +874,11 @@ func (r *ReleaseReconciler) buildValidationOptions(rel *nelmv1alpha1.Release) co
 }
 
 func (r *ReleaseReconciler) buildRuntimeOptions(rel *nelmv1alpha1.Release, tempDir string) (common.ReleaseInstallRuntimeOptions, error) {
+	// The CRD rejects it, but a Release stored before that rule keeps it.
+	if rel.Spec.Typescript != nil && rel.Spec.Typescript.IgnoreBundleJS {
+		return common.ReleaseInstallRuntimeOptions{}, errIgnoreBundleJSUnsupported
+	}
+
 	opts := common.ReleaseInstallRuntimeOptions{
 		ResourceValidationOptions:   r.buildValidationOptions(rel),
 		ExtraAnnotations:            rel.Spec.ExtraAnnotations,
@@ -889,10 +897,6 @@ func (r *ReleaseReconciler) buildRuntimeOptions(rel *nelmv1alpha1.Release, tempD
 		return common.ReleaseInstallRuntimeOptions{}, err
 	}
 	opts.PatchesFiles = files
-
-	if rel.Spec.ReleaseStorage != nil {
-		opts.ReleaseHistoryLimit = rel.Spec.ReleaseStorage.HistoryLimit
-	}
 
 	if rel.Spec.Install != nil {
 		install := rel.Spec.Install
@@ -1021,9 +1025,8 @@ func (r *ReleaseReconciler) buildPlanInstallOptions(rel *nelmv1alpha1.Release, c
 		ChartAppVersion:         rel.Spec.AppVersion,
 		ChartProvenanceKeyring:  resolvedValues.ProvenanceKeyringPath,
 		ChartProvenanceStrategy: provenanceStrategy(rel),
-		DenoBinaryPath:          r.Config.DenoBinaryPath,
+		NodeBinaryPath:          r.Config.NodeBinaryPath,
 		ErrorIfChangesPlanned:   true,
-		IgnoreBundleJS:          typescriptIgnoreBundleJS(rel),
 		NetworkParallelism:      r.Config.NetworkParallelism,
 		TemplatesAllowDNS:       installTemplatesAllowDNS(rel),
 		TempDirPath:             tempDir,
@@ -1037,7 +1040,7 @@ func (r *ReleaseReconciler) buildInstallOptions(rel *nelmv1alpha1.Release, chart
 		return action.ReleaseInstallOptions{}, err
 	}
 
-	return action.ReleaseInstallOptions{
+	opts := action.ReleaseInstallOptions{
 		KubeConnectionOptions:        r.buildKubeConnectionOptions(rel),
 		ReleaseInstallRuntimeOptions: runtimeOpts,
 		TrackingOptions:              r.buildTrackingOptions(rel),
@@ -1048,13 +1051,18 @@ func (r *ReleaseReconciler) buildInstallOptions(rel *nelmv1alpha1.Release, chart
 		ChartAppVersion:         rel.Spec.AppVersion,
 		ChartProvenanceKeyring:  resolvedValues.ProvenanceKeyringPath,
 		ChartProvenanceStrategy: provenanceStrategy(rel),
-		DenoBinaryPath:          r.Config.DenoBinaryPath,
-		IgnoreBundleJS:          typescriptIgnoreBundleJS(rel),
+		NodeBinaryPath:          r.Config.NodeBinaryPath,
 		NetworkParallelism:      r.Config.NetworkParallelism,
 		TemplatesAllowDNS:       installTemplatesAllowDNS(rel),
 		TempDirPath:             tempDir,
 		Timeout:                 rel.GetInstallTimeout(),
-	}, nil
+	}
+
+	if rel.Spec.ReleaseStorage != nil {
+		opts.ReleaseHistoryLimit = rel.Spec.ReleaseStorage.HistoryLimit
+	}
+
+	return opts, nil
 }
 
 func (r *ReleaseReconciler) buildRollbackOptions(rel *nelmv1alpha1.Release, tempDir string) (action.ReleaseRollbackOptions, error) {
@@ -1142,13 +1150,6 @@ func provenanceStrategy(rel *nelmv1alpha1.Release) string {
 func installTemplatesAllowDNS(rel *nelmv1alpha1.Release) bool {
 	if rel.Spec.Install != nil {
 		return rel.Spec.Install.TemplatesAllowDNS
-	}
-	return false
-}
-
-func typescriptIgnoreBundleJS(rel *nelmv1alpha1.Release) bool {
-	if rel.Spec.Typescript != nil {
-		return rel.Spec.Typescript.IgnoreBundleJS
 	}
 	return false
 }

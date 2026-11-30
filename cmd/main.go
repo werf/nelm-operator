@@ -92,9 +92,12 @@ func main() {
 		"Limit of network-related tasks to run in parallel per reconcile.")
 
 	// TypeScript / Misc.
-	flag.StringVar(&cfg.DenoBinaryPath, "deno-binary-path", "",
-		"Path to the Deno binary for TypeScript chart rendering. "+
-			"Falls back to $NELM_DENO_BINARY_PATH, then to downloading Deno at runtime.")
+	flag.StringVar(&cfg.NodeBinaryPath, "node-binary-path", "",
+		"Path to the Node.js binary for TypeScript chart rendering. "+
+			"Falls back to $NELM_NODE_BINARY_PATH, then to node in PATH.")
+	var denoBinaryPath string
+	flag.StringVar(&denoBinaryPath, "deno-binary-path", "",
+		"Deprecated, has no effect: TypeScript charts are rendered with Node.js, see --node-binary-path.")
 	flag.StringVar(&cfg.TempDir, "temp-dir", "", "Directory for temporary files.")
 
 	// Logging.
@@ -130,8 +133,12 @@ func main() {
 		cfg.ReleaseStorageSQLConnection = v
 	}
 
-	if v := os.Getenv("NELM_DENO_BINARY_PATH"); v != "" && cfg.DenoBinaryPath == "" {
-		cfg.DenoBinaryPath = v
+	if v := os.Getenv("NELM_NODE_BINARY_PATH"); v != "" && cfg.NodeBinaryPath == "" {
+		cfg.NodeBinaryPath = v
+	}
+
+	if denoBinaryPath != "" {
+		setupLog.Info("WARNING: --deno-binary-path is deprecated and has no effect, use --node-binary-path")
 	}
 
 	cfg.MetricsCertDir = metricsCertDir
