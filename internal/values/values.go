@@ -13,10 +13,13 @@ import (
 )
 
 type ResolvedValues struct {
-	ValuesFiles           []string
-	SecretValuesFiles     []string
-	SecretKey             string
-	ProvenanceKeyringPath string
+	// ChartValuesFromValuesFiles is set when values.yaml of the chart holds
+	// the merged valuesFiles of the chart source rather than the chart defaults.
+	ChartValuesFromValuesFiles bool
+	ValuesFiles                []string
+	SecretValuesFiles          []string
+	SecretKey                  string
+	ProvenanceKeyringPath      string
 }
 
 func Resolve(ctx context.Context, c client.Client, rel *nelmv1alpha1.Release, tempDir string) (*ResolvedValues, error) {

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"strings"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	nelmv1alpha1 "github.com/werf/nelm-operator/api/v1alpha1"
+	chartutil "github.com/werf/nelm/v2/pkg/helm/pkg/chart/v2/util"
 	"github.com/werf/nelm/v2/pkg/util"
 )
 
@@ -26,6 +28,9 @@ type ChartResult struct {
 	ChartPath string
 	Digest    string
 	Revision  string
+	// ValuesFilesMerged is set when Flux replaced values.yaml of the chart
+	// with the merged valuesFiles of the HelmChart.
+	ValuesFilesMerged bool
 }
 
 // Resolve chart from Release spec.chartRef.
@@ -128,15 +133,27 @@ func extractArtifact(ctx context.Context, obj *unstructured.Unstructured, tempDi
 	revision, _, _ := unstructured.NestedString(obj.Object, "status", "artifact", "revision")
 	digest, _, _ := unstructured.NestedString(obj.Object, "status", "artifact", "digest")
 
+	// Flux merges the valuesFiles of a HelmChart unless the list is only
+	// values.yaml. status.observedValuesFiles is set only with
+	// ignoreMissingValuesFiles, so look at the spec, and use the artifact only
+	// once Flux has built it from this spec. With merged valuesFiles every new
+	// generation gets a new artifact revision, which triggers a reconcile.
+	valuesFiles, _, _ := unstructured.NestedStringSlice(obj.Object, "spec", "valuesFiles")
+	valuesFilesMerged := len(valuesFiles) > 1 || (len(valuesFiles) == 1 && path.Clean(valuesFiles[0]) != chartutil.ValuesfileName)
+	if observedGeneration, _, _ := unstructured.NestedInt64(obj.Object, "status", "observedGeneration"); valuesFilesMerged && observedGeneration < obj.GetGeneration() {
+		return nil, &SourceNotReadyError{Message: fmt.Sprintf("waiting for the source to build generation %d", obj.GetGeneration())}
+	}
+
 	chartPath, err := downloadArtifact(ctx, artifactURL, tempDir, httpRetry, httpTimeout)
 	if err != nil {
 		return nil, fmt.Errorf("download chart artifact: %w", err)
 	}
 
 	return &ChartResult{
-		ChartPath: chartPath,
-		Digest:    digest,
-		Revision:  revision,
+		ChartPath:         chartPath,
+		Digest:            digest,
+		Revision:          revision,
+		ValuesFilesMerged: valuesFilesMerged,
 	}, nil
 }
 

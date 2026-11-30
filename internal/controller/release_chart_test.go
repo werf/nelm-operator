@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"time"
@@ -50,7 +51,7 @@ func chartArchive(name string, files map[string]string) []byte {
 
 // serveReadyHelmChart serves archive over HTTP and returns a client holding a
 // Ready HelmChart whose artifact points at it.
-func serveReadyHelmChart(archive []byte, helmChartSpec sourcev1.HelmChartSpec) (*fake.ClientBuilder, *nelmv1alpha1.ChartSourceRef) {
+func serveReadyHelmChart(archive []byte, helmChartSpec sourcev1.HelmChartSpec, generation, observedGeneration int64) (*fake.ClientBuilder, *nelmv1alpha1.ChartSourceRef) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write(archive)
 	}))
@@ -61,10 +62,11 @@ func serveReadyHelmChart(archive []byte, helmChartSpec sourcev1.HelmChartSpec) (
 	Expect(sourcev1.AddToScheme(scheme)).To(Succeed())
 
 	helmChart := &sourcev1.HelmChart{
-		ObjectMeta: metav1.ObjectMeta{Name: "chart", Namespace: "default"},
+		ObjectMeta: metav1.ObjectMeta{Name: "chart", Namespace: "default", Generation: generation},
 		Spec:       helmChartSpec,
 		Status: sourcev1.HelmChartStatus{
-			Artifact: &meta.Artifact{URL: srv.URL + "/chart.tgz", Revision: "1.0.0", Digest: "sha256:0"},
+			ObservedGeneration: observedGeneration,
+			Artifact:           &meta.Artifact{URL: srv.URL + "/chart.tgz", Revision: "1.0.0", Digest: "sha256:0"},
 			Conditions: []metav1.Condition{{
 				Type:               "Ready",
 				Status:             metav1.ConditionTrue,
@@ -100,15 +102,16 @@ data:
 		})
 	})
 
-	render := func(inline string) map[string]any {
+	render := func(valuesFiles []string, noDefaultValues bool, inline string) map[string]any {
 		ctx := context.Background()
 		builder, chartRef := serveReadyHelmChart(mergedArtifact, sourcev1.HelmChartSpec{
 			Chart:       "app",
-			ValuesFiles: []string{"values.yaml", "values-prod.yaml"},
-		})
+			ValuesFiles: valuesFiles,
+		}, 1, 1)
 		cl := builder.Build()
 
 		rel := &nelmv1alpha1.Release{ObjectMeta: metav1.ObjectMeta{Name: "app", Namespace: "default"}}
+		rel.Spec.NoDefaultValues = noDefaultValues
 		if inline != "" {
 			rel.Spec.Values = &apiextensionsv1.JSON{Raw: []byte(inline)}
 		}
@@ -119,6 +122,7 @@ data:
 
 		resolved, err := values.Resolve(ctx, cl, rel, tempDir)
 		Expect(err).NotTo(HaveOccurred())
+		resolved.ChartValuesFromValuesFiles = chartResult.ValuesFilesMerged
 
 		r := &ReleaseReconciler{}
 		result, err := action.ChartRender(ctx, action.ChartRenderOptions{
@@ -139,10 +143,31 @@ data:
 	}
 
 	It("renders the values Flux merged into the artifact", func() {
-		Expect(render("")).To(Equal(map[string]any{"replicaCount": "3", "env": "prod"}))
+		Expect(render([]string{"values.yaml", "values-prod.yaml"}, false, "")).To(Equal(map[string]any{"replicaCount": "3", "env": "prod"}))
 	})
 
 	It("lets spec.values override the merged values", func() {
-		Expect(render(`{"env":"staging"}`)).To(Equal(map[string]any{"replicaCount": "3", "env": "staging"}))
+		Expect(render([]string{"values.yaml", "values-prod.yaml"}, false, `{"env":"staging"}`)).To(Equal(map[string]any{"replicaCount": "3", "env": "staging"}))
+	})
+
+	It("keeps the merged values with noDefaultValues", func() {
+		Expect(render([]string{"values-prod.yaml"}, true, "")).To(Equal(map[string]any{"replicaCount": "3", "env": "prod"}))
+	})
+
+	It("drops values.yaml of the chart with noDefaultValues when Flux merged no valuesFiles", func() {
+		Expect(render(nil, true, "")).To(Equal(map[string]any{"replicaCount": "", "env": ""}))
+		Expect(render([]string{"values.yaml"}, true, "")).To(Equal(map[string]any{"replicaCount": "", "env": ""}))
+		Expect(render([]string{"./values.yaml"}, true, "")).To(Equal(map[string]any{"replicaCount": "", "env": ""}))
+	})
+
+	It("waits until Flux builds the artifact of the current HelmChart generation", func() {
+		builder, chartRef := serveReadyHelmChart(mergedArtifact, sourcev1.HelmChartSpec{
+			Chart:       "app",
+			ValuesFiles: []string{"values-prod.yaml"},
+		}, 2, 1)
+
+		_, err := source.ResolveChartRef(context.Background(), builder.Build(), sourcev1.GroupVersion.Group, sourcev1.GroupVersion.Version, chartRef, GinkgoT().TempDir(), 0, 10*time.Second)
+		var notReady *source.SourceNotReadyError
+		Expect(errors.As(err, &notReady)).To(BeTrue(), "unexpected error: %v", err)
 	})
 })

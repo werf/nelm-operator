@@ -59,3 +59,58 @@ func TestBuildHelmChartPassesValuesFilesToFlux(t *testing.T) {
 		})
 	}
 }
+
+func TestBuildHelmChartDropsChartValuesWithNoDefaultValues(t *testing.T) {
+	rel := &nelmv1alpha1.Release{
+		ObjectMeta: metav1.ObjectMeta{Name: "app", Namespace: "default"},
+		Spec:       nelmv1alpha1.ReleaseSpec{NoDefaultValues: true},
+	}
+
+	tests := []struct {
+		name  string
+		build func(valuesFiles []string) *sourcev1.HelmChart
+		in    []string
+		want  []string
+	}{
+		{
+			name: "repo",
+			build: func(valuesFiles []string) *sourcev1.HelmChart {
+				return BuildHelmChartForHelmRepositorySource("source.toolkit.fluxcd.io", "v1", rel, "src", &nelmv1alpha1.HelmRepositoryChartSource{ValuesFiles: valuesFiles})
+			},
+			in:   []string{"values.yaml", "./values.yaml", "/values.yaml", "values-prod.yaml"},
+			want: []string{"/values.yaml", "values-prod.yaml"},
+		},
+		{
+			name: "git chart in a directory",
+			build: func(valuesFiles []string) *sourcev1.HelmChart {
+				return BuildHelmChartForGitRepositorySource("source.toolkit.fluxcd.io", "v1", rel, "src", &nelmv1alpha1.GitRepositoryChartSource{Path: "./charts/podinfo", ValuesFiles: valuesFiles})
+			},
+			in:   []string{"values.yaml", "/charts/podinfo/values.yaml", "charts/podinfo/values-prod.yaml"},
+			want: []string{"values.yaml", "charts/podinfo/values-prod.yaml"},
+		},
+		{
+			name: "git keeps a lone values.yaml of the source root merged",
+			build: func(valuesFiles []string) *sourcev1.HelmChart {
+				return BuildHelmChartForGitRepositorySource("source.toolkit.fluxcd.io", "v1", rel, "src", &nelmv1alpha1.GitRepositoryChartSource{Path: "charts/podinfo", ValuesFiles: valuesFiles})
+			},
+			in:   []string{"charts/podinfo/values.yaml", "./values.yaml"},
+			want: []string{"/values.yaml"},
+		},
+		{
+			name: "bucket",
+			build: func(valuesFiles []string) *sourcev1.HelmChart {
+				return BuildHelmChartForBucketSource("source.toolkit.fluxcd.io", "v1", rel, "src", &nelmv1alpha1.BucketChartSource{Path: "podinfo", ValuesFiles: valuesFiles})
+			},
+			in:   []string{"./podinfo/values.yaml"},
+			want: []string{},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.build(tt.in).Spec.ValuesFiles; !slices.Equal(got, tt.want) {
+				t.Errorf("spec.valuesFiles = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

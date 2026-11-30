@@ -153,7 +153,10 @@ spec:
       name: myapp-values            # required
       dataKey: values.yaml          # key holding the values file
       optional: false               # skip it instead of failing if missing
-  noDefaultValues: false            # ignore values.yaml of the chart, valuesFiles too
+  # Ignore values.yaml of the chart; the other valuesFiles still apply. The
+  # operator does not change a HelmChart from chartRef: if it lists other
+  # valuesFiles, all of them apply, values.yaml too.
+  noDefaultValues: false
   # key=json pairs to set in the root template context $. Meant for tools that
   # generate Release objects; use values otherwise.
   setRootContextJSON:
