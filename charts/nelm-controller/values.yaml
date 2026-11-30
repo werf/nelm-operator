@@ -8,8 +8,8 @@ fullnameOverride: ""
 # defaultServiceAccount:
 
 # Reconciling more than one Release at a time is unsafe when releases use
-# different secretKeyFrom values, because nelm reads the secret key from a
-# process-global environment variable.
+# secretKeyFrom, because nelm sets the secret key in a process-global
+# environment variable for each action and restores it afterwards.
 maxConcurrentReconciles: 1
 
 replicaCount: 1

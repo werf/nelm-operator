@@ -152,7 +152,7 @@ charts only from sources you trust.
 
 | Value | Default | Description |
 | --- | --- | --- |
-| `nelm-controller.maxConcurrentReconciles` | `1` | Releases reconciled in parallel. Keep it at `1` if releases use different `spec.secretKeyFrom`. |
+| `nelm-controller.maxConcurrentReconciles` | `1` | Releases reconciled in parallel. Keep it at `1` if releases use `spec.secretKeyFrom`. |
 | `nelm-controller.defaultServiceAccount` | unset | ServiceAccount to deploy as when a `Release` sets no `spec.serviceAccountName`. |
 
 ## Development
@@ -384,7 +384,7 @@ spec:
   extraLabels: {}
   runtimeAnnotations: {}            # same, but changing them never triggers an update
   runtimeLabels: {}
-  releaseInfoAnnotations: {}        # added to the release metadata
+  releaseInfoAnnotations: {}        # added to the release metadata, must be valid Kubernetes annotations
   releaseLabels: {}                 # added to the objects storing the release history
   appVersion: ""                    # override appVersion of Chart.yaml
 

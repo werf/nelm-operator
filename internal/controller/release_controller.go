@@ -52,9 +52,6 @@ const (
 	reasonForeignUninstallRepaired = "ForeignUninstallRepaired"
 )
 
-var errIgnoreBundleJSUnsupported = errors.New("spec.typescript.ignoreBundleJS: true is not supported: " +
-	"the TypeScript bundle can't be rebuilt from a chart archive, pack the chart with `nelm chart pack` to include ts/dist/bundle.js")
-
 // +kubebuilder:rbac:groups=nelm.werf.io,resources=releases,verbs=get;list;watch;update;patch
 // +kubebuilder:rbac:groups=nelm.werf.io,resources=releases/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=nelm.werf.io,resources=releases/finalizers,verbs=update
@@ -874,11 +871,6 @@ func (r *ReleaseReconciler) buildValidationOptions(rel *nelmv1alpha1.Release) co
 }
 
 func (r *ReleaseReconciler) buildRuntimeOptions(rel *nelmv1alpha1.Release, tempDir string) (common.ReleaseInstallRuntimeOptions, error) {
-	// The CRD rejects it, but a Release stored before that rule keeps it.
-	if rel.Spec.Typescript != nil && rel.Spec.Typescript.IgnoreBundleJS {
-		return common.ReleaseInstallRuntimeOptions{}, errIgnoreBundleJSUnsupported
-	}
-
 	opts := common.ReleaseInstallRuntimeOptions{
 		ResourceValidationOptions:   r.buildValidationOptions(rel),
 		ExtraAnnotations:            rel.Spec.ExtraAnnotations,

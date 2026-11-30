@@ -211,7 +211,7 @@ spec:
   extraLabels: {}
   runtimeAnnotations: {}            # same, but changing them never triggers an update
   runtimeLabels: {}
-  releaseInfoAnnotations: {}        # added to the release metadata
+  releaseInfoAnnotations: {}        # added to the release metadata, must be valid Kubernetes annotations
   releaseLabels: {}                 # added to the objects storing the release history
   appVersion: ""                    # override appVersion of Chart.yaml
 

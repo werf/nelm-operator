@@ -24,6 +24,7 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
@@ -258,20 +259,6 @@ var _ = Describe("buildRuntimeOptions", func() {
 })
 
 var _ = Describe("buildPlanInstallOptions and buildInstallOptions", func() {
-	It("rejects spec.typescript.ignoreBundleJS", func() {
-		r := &ReleaseReconciler{}
-		rel := &nelmv1alpha1.Release{
-			Spec: nelmv1alpha1.ReleaseSpec{
-				Typescript: &nelmv1alpha1.TypescriptConfig{IgnoreBundleJS: true},
-			},
-		}
-		_, err := r.buildPlanInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
-		Expect(err).To(MatchError(errIgnoreBundleJSUnsupported))
-
-		_, err = r.buildInstallOptions(rel, "chart.tgz", GinkgoT().TempDir(), &values.ResolvedValues{})
-		Expect(err).To(MatchError(errIgnoreBundleJSUnsupported))
-	})
-
 	It("passes spec.releaseStorage.historyLimit to the install action", func() {
 		r := &ReleaseReconciler{}
 		rel := &nelmv1alpha1.Release{
@@ -431,14 +418,18 @@ var _ = Describe("Reconcile spec.suspend", func() {
 })
 
 var _ = Describe("Release validation", func() {
-	newRelease := func(ignoreBundleJS bool) *nelmv1alpha1.Release {
-		return &nelmv1alpha1.Release{
-			ObjectMeta: metav1.ObjectMeta{GenerateName: "typescript-", Namespace: "default"},
-			Spec: nelmv1alpha1.ReleaseSpec{
-				ChartRef:   &nelmv1alpha1.ChartSourceRef{Kind: "HelmChart", Name: "chart"},
-				Typescript: &nelmv1alpha1.TypescriptConfig{IgnoreBundleJS: ignoreBundleJS},
+	newRelease := func(ignoreBundleJS bool) *unstructured.Unstructured {
+		rel := &unstructured.Unstructured{Object: map[string]any{
+			"apiVersion": nelmv1alpha1.GroupVersion.String(),
+			"kind":       "Release",
+			"metadata":   map[string]any{"generateName": "typescript-", "namespace": "default"},
+			"spec": map[string]any{
+				"chartRef":   map[string]any{"kind": "HelmChart", "name": "chart"},
+				"typescript": map[string]any{"ignoreBundleJS": ignoreBundleJS},
 			},
-		}
+		}}
+
+		return rel
 	}
 
 	It("rejects spec.typescript.ignoreBundleJS: true", func() {
@@ -449,6 +440,7 @@ var _ = Describe("Release validation", func() {
 	It("accepts spec.typescript.ignoreBundleJS: false", func() {
 		rel := newRelease(false)
 		Expect(k8sClient.Create(ctx, rel)).To(Succeed())
+		Expect(rel.Object).To(HaveKeyWithValue("spec", HaveKeyWithValue("typescript", HaveKeyWithValue("ignoreBundleJS", false))))
 		Expect(k8sClient.Delete(ctx, rel)).To(Succeed())
 	})
 })

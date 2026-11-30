@@ -95,9 +95,6 @@ func main() {
 	flag.StringVar(&cfg.NodeBinaryPath, "node-binary-path", "",
 		"Path to the Node.js binary for TypeScript chart rendering. "+
 			"Falls back to $NELM_NODE_BINARY_PATH, then to node in PATH.")
-	var denoBinaryPath string
-	flag.StringVar(&denoBinaryPath, "deno-binary-path", "",
-		"Deprecated, has no effect: TypeScript charts are rendered with Node.js, see --node-binary-path.")
 	flag.StringVar(&cfg.TempDir, "temp-dir", "", "Directory for temporary files.")
 
 	// Logging.
@@ -125,8 +122,8 @@ func main() {
 	}
 
 	if cfg.MaxConcurrentReconciles > 1 {
-		setupLog.Info("WARNING: --max-concurrent-reconciles > 1 is unsafe when releases use different " +
-			"secretKeyFrom values due to a process-global WERF_SECRET_KEY env var race in the nelm library")
+		setupLog.Info("WARNING: --max-concurrent-reconciles > 1 is unsafe when releases use " +
+			"secretKeyFrom due to a process-global WERF_SECRET_KEY env var race in the nelm library")
 	}
 
 	if v := os.Getenv("NELM_RELEASE_STORAGE_SQL_CONNECTION"); v != "" && cfg.ReleaseStorageSQLConnection == "" {
@@ -135,10 +132,6 @@ func main() {
 
 	if v := os.Getenv("NELM_NODE_BINARY_PATH"); v != "" && cfg.NodeBinaryPath == "" {
 		cfg.NodeBinaryPath = v
-	}
-
-	if denoBinaryPath != "" {
-		setupLog.Info("WARNING: --deno-binary-path is deprecated and has no effect, use --node-binary-path")
 	}
 
 	cfg.MetricsCertDir = metricsCertDir
