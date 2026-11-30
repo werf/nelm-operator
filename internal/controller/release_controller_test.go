@@ -295,6 +295,14 @@ var _ = Describe("buildTrackingOptions", func() {
 			planOpts, err := r.buildPlanInstallOptions(rel, "", GinkgoT().TempDir(), &values.ResolvedValues{})
 			Expect(err).NotTo(HaveOccurred())
 			Expect(planOpts.NoFinalTracking).To(Equal(noFinalTracking))
+
+			rollbackOpts, err := r.buildRollbackOptions(rel, GinkgoT().TempDir())
+			Expect(err).NotTo(HaveOccurred())
+			Expect(rollbackOpts.NoFinalTracking).To(Equal(noFinalTracking))
+
+			uninstallOpts, err := r.buildUninstallOptions(rel, GinkgoT().TempDir())
+			Expect(err).NotTo(HaveOccurred())
+			Expect(uninstallOpts.NoFinalTracking).To(Equal(noFinalTracking))
 		},
 		Entry("disabled without the tracking block", nil, true),
 		Entry("disabled when the tracking block has no finalTracking",

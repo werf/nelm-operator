@@ -151,7 +151,7 @@ var _ = Describe("Release install through a plan", func() {
 
 			Expect(installWithPlan(r, rel, chartPath, &values.ResolvedValues{})).To(matchErr)
 		},
-		Entry("never by default", false, Succeed()),
+		Entry("never when finalTracking is unset", false, Succeed()),
 		Entry("until the readiness deadline when finalTracking is true", true,
 			MatchError(And(ContainSubstring("track resource readiness"), ContainSubstring("context deadline exceeded")))),
 	)
