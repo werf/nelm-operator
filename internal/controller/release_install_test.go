@@ -153,4 +153,37 @@ var _ = Describe("Release install through a plan", func() {
 		Entry("until the readiness deadline when finalTracking is true", true,
 			MatchError(And(ContainSubstring("track resource readiness"), ContainSubstring("context deadline exceeded")))),
 	)
+
+	It("fails without panicking when a hook-failed hook's tracking is skipped", func() {
+		chartPath := writeChart(GinkgoT().TempDir(), deploymentTemplate)
+		// The post-install hook keeps the Deployment's readiness tracked, so the
+		// install fails and Nelm builds a failure plan for the hook-failed hook
+		// whose own readiness tracking was skipped.
+		Expect(os.WriteFile(filepath.Join(chartPath, "templates", "hook.yaml"), []byte(`apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hook
+  annotations:
+    helm.sh/hook: post-install
+    helm.sh/hook-delete-policy: hook-failed
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: app
+          image: registry.example.com/app:1
+`), 0o644)).To(Succeed())
+
+		r := &ReleaseReconciler{}
+		rel := &nelmv1alpha1.Release{
+			ObjectMeta: metav1.ObjectMeta{Name: "hook-failed", Namespace: createTestNamespace()},
+			Spec: nelmv1alpha1.ReleaseSpec{
+				Tracking: &nelmv1alpha1.TrackingConfig{ReadinessTimeout: metav1.Duration{Duration: 5 * time.Second}},
+			},
+		}
+
+		Expect(installWithPlan(r, rel, chartPath, &values.ResolvedValues{})).To(
+			MatchError(ContainSubstring("track resource readiness")))
+	})
 })
