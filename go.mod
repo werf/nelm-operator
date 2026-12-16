@@ -8,8 +8,8 @@ require (
 	github.com/fluxcd/source-controller/api v1.8.5
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.1
-	github.com/werf/logboek v0.6.1
-	github.com/werf/nelm/v2 v2.4.1-0.20261130230423-53eee978b005
+	github.com/werf/logboek v0.7.2-0.20261216134357-920e1fa76f52
+	github.com/werf/nelm/v2 v2.5.1-0.20261216161242-1121e170109d
 	k8s.io/api v0.35.3
 	k8s.io/apiextensions-apiserver v0.35.3
 	k8s.io/apimachinery v0.35.3
@@ -139,7 +139,7 @@ require (
 	github.com/samber/lo v1.53.0 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 // indirect
 	github.com/shopspring/decimal v1.4.0 // indirect
-	github.com/sirupsen/logrus v1.9.4 // indirect
+	github.com/sirupsen/logrus v1.10.2 // indirect
 	github.com/sourcegraph/conc v0.3.0 // indirect
 	github.com/spaolacci/murmur3 v1.1.0 // indirect
 	github.com/spf13/cast v1.10.0 // indirect
@@ -150,9 +150,9 @@ require (
 	github.com/tidwall/pretty v1.2.1 // indirect
 	github.com/tidwall/sjson v1.2.5 // indirect
 	github.com/wI2L/jsondiff v0.7.0 // indirect
-	github.com/werf/common-go v0.0.0-20261125073053-b286a2df0162 // indirect
-	github.com/werf/kubedog v0.13.1-0.20261127105118-4d0349fa9ed5 // indirect
-	github.com/werf/lockgate v0.1.1 // indirect
+	github.com/werf/common-go v0.0.0-20261216134716-10e48403b0e0 // indirect
+	github.com/werf/kubedog v0.13.1-0.20261216155911-abaf7de89119 // indirect
+	github.com/werf/lockgate v0.2.2-0.20261216134831-9bae019c5ebc // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
@@ -178,7 +178,7 @@ require (
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
-	golang.org/x/oauth2 v0.37.0 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.49.0 // indirect
