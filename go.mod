@@ -9,7 +9,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.1
 	github.com/werf/logboek v0.7.2-0.20261216134357-920e1fa76f52
-	github.com/werf/nelm/v2 v2.5.1-0.20261216161242-1121e170109d
+	github.com/werf/nelm/v2 v2.5.1-0.20261217004855-b7f52c22b801
 	k8s.io/api v0.35.3
 	k8s.io/apiextensions-apiserver v0.35.3
 	k8s.io/apimachinery v0.35.3
@@ -152,7 +152,7 @@ require (
 	github.com/wI2L/jsondiff v0.7.0 // indirect
 	github.com/werf/common-go v0.0.0-20261216134716-10e48403b0e0 // indirect
 	github.com/werf/kubedog v0.13.1-0.20261216155911-abaf7de89119 // indirect
-	github.com/werf/lockgate v0.2.2-0.20261216134831-9bae019c5ebc // indirect
+	github.com/werf/lockgate v0.2.2 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
@@ -201,7 +201,7 @@ require (
 	k8s.io/kube-openapi v0.0.0-20260319004828-5883c5ee87b9 // indirect
 	k8s.io/kubectl v0.35.3 // indirect
 	k8s.io/utils v0.0.0-20260319190234-28399d86e0b5 // indirect
-	oras.land/oras-go/v2 v2.6.2 // indirect
+	oras.land/oras-go/v2 v2.7.1 // indirect
 	sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.31.2 // indirect
 	sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730 // indirect
 	sigs.k8s.io/kustomize/api v0.21.1 // indirect
