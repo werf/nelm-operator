@@ -9,7 +9,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.1
 	github.com/werf/logboek v0.7.2-0.20261216134357-920e1fa76f52
-	github.com/werf/nelm/v2 v2.5.1-0.20261217004855-b7f52c22b801
+	github.com/werf/nelm/v2 v2.5.1-0.20261218082314-afb4fda0ac29
 	k8s.io/api v0.35.3
 	k8s.io/apiextensions-apiserver v0.35.3
 	k8s.io/apimachinery v0.35.3
@@ -150,7 +150,7 @@ require (
 	github.com/tidwall/pretty v1.2.1 // indirect
 	github.com/tidwall/sjson v1.2.5 // indirect
 	github.com/wI2L/jsondiff v0.7.0 // indirect
-	github.com/werf/common-go v0.0.0-20261216134716-10e48403b0e0 // indirect
+	github.com/werf/common-go v0.0.0-20261217112537-812ca22caa45 // indirect
 	github.com/werf/kubedog v0.13.1-0.20261216155911-abaf7de89119 // indirect
 	github.com/werf/lockgate v0.2.2 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
