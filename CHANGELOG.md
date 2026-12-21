@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/werf/nelm-operator/compare/v1.1.0...v1.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* avoid long delays after losing a release lock ([#37](https://github.com/werf/nelm-operator/issues/37)) ([5f49c4f](https://github.com/werf/nelm-operator/commit/5f49c4f3fff7e3e9119092e2a9a26b7e8295e848))
+* keep release locks exclusive and avoid hangs after lease loss ([#35](https://github.com/werf/nelm-operator/issues/35)) ([87a3ccb](https://github.com/werf/nelm-operator/commit/87a3ccbc6aa878c1b6e666d290668ac04bd91f98))
+
 ## [1.1.0](https://github.com/werf/nelm-operator/compare/v1.0.0...v1.1.0) (2026-11-30)
 
 
