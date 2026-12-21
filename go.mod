@@ -9,7 +9,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.1
 	github.com/werf/logboek v0.7.2-0.20261216134357-920e1fa76f52
-	github.com/werf/nelm/v2 v2.5.1-0.20261218082314-afb4fda0ac29
+	github.com/werf/nelm/v2 v2.5.1
 	k8s.io/api v0.35.3
 	k8s.io/apiextensions-apiserver v0.35.3
 	k8s.io/apimachinery v0.35.3
